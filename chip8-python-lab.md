@@ -686,6 +686,7 @@ FONT: tuple[int, ...] = (
     0xF0, 0x80, 0xF0, 0x80, 0x80,  # F
 )
 
+
 class UnknownOpcode(Exception):
     """このコアが実行しないオペコード。テストが落ちる方が、黙って進むよりよい。"""
 
@@ -693,6 +694,7 @@ class UnknownOpcode(Exception):
         self.opcode = opcode & 0xFFFF
         self.pc = pc & 0xFFFF
         super().__init__(f"未知のオペコード 0x{self.opcode:04X}（fetch 前 PC=0x{self.pc:04X}）")
+
 
 class Chip8:
     """メモリ・画面・レジスタ・入力を 1 つの機械に置く。"""
@@ -908,9 +910,11 @@ CODE_ADDRESS = PROGRAM_START + len(FACE)
 # face.ch8 はスプライト 5 バイトの直後に命令がある。PC はそこから。
 FACE_ENTRY = CODE_ADDRESS
 
+
 def face_rom() -> bytes:
     """0x200 から連続したバイト列。CLI がファイルとしても読める。"""
     return FACE + FACE_PROGRAM
+
 
 def load_face(machine: Chip8) -> None:
     machine.load(face_rom(), SPRITE_ADDRESS)
@@ -929,14 +933,17 @@ import unittest
 from chip8.demo import CODE_ADDRESS, FACE, load_face
 from chip8.machine import FONT, PROGRAM_START, Chip8, UnknownOpcode
 
+
 def word(opcode: int) -> bytes:
     return bytes(((opcode >> 8) & 0xFF, opcode & 0xFF))
+
 
 class FontTests(unittest.TestCase):
     def test_font_sits_at_the_start_of_memory(self) -> None:
         machine = Chip8()
         self.assertEqual(bytes(machine.memory[: len(FONT)]), bytes(FONT))
         self.assertEqual(machine.pc, PROGRAM_START)
+
 
 class DrawTests(unittest.TestCase):
     def test_face_sprite_lights_the_expected_pixels(self) -> None:
@@ -985,6 +992,7 @@ class DrawTests(unittest.TestCase):
         self.assertTrue(machine.pixel(63, 0))
         self.assertEqual(len(machine.lit_pixels()), 2)
 
+
 class ControlTests(unittest.TestCase):
     def test_call_and_ret(self) -> None:
         # 0x200: CALL 0x206 / LD V1,1 / JP 0x204
@@ -1027,6 +1035,7 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(caught.exception.opcode, 0x8000)
         self.assertTrue(machine.halted)
 
+
 class InputTests(unittest.TestCase):
     def test_skip_if_key(self) -> None:
         machine = Chip8()
@@ -1048,6 +1057,7 @@ class InputTests(unittest.TestCase):
         machine.load(word(0x610A) + word(0xE1A1) + word(0x6201) + word(0x6202))
         machine.run(3)
         self.assertEqual(machine.v[2], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
